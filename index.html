@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permintaan Lagu KOMSOS KRD TOPO</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-white p-6 md:p-8 rounded-lg shadow-xl w-full max-w-lg border border-gray-200">
+        <!-- Header Section -->
+        <div class="text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-indigo-700 mb-2">Permintaan Lagu 🎉</h1>
+            <h2 class="text-xl md:text-2xl font-bold text-gray-800">KOMSOS KRD TOPO</h2>
+            <p class="text-md text-gray-600 mt-1">Sabtu, 30 Agustus 2025</p>
+            <hr class="my-4 border-t-2 border-indigo-200">
+        </div>
+
+        <!-- Form Section -->
+        <form id="songRequestForm" class="space-y-5">
+            <!-- Requester Name Input -->
+            <div>
+                <label for="requesterName" class="block text-sm font-medium text-gray-700 mb-1">
+                    <span class="text-indigo-600">1.</span> Nama Pemesan:
+                </label>
+                <input
+                    type="text"
+                    id="requesterName"
+                    name="requesterName"
+                    placeholder="Masukkan nama Anda"
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out"
+                    required
+                />
+            </div>
+
+            <!-- Song List Section -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <span class="text-indigo-600">2.</span> Judul Lagu dan Link (opsional):
+                </label>
+                <div id="songInputsContainer" class="space-y-3">
+                    <!-- Initial song input will be added here by JS -->
+                </div>
+                <!-- Button to Add More Songs -->
+                <button
+                    type="button"
+                    id="addSongButton"
+                    class="mt-4 w-full md:w-auto px-5 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 shadow-md transition duration-150 ease-in-out transform hover:scale-105"
+                >
+                    ➕ Tambah Lagu Lagi
+                </button>
+            </div>
+
+            <!-- Tariff and Total Section -->
+            <div class="bg-indigo-50 p-4 rounded-md shadow-inner">
+                <p class="text-md font-semibold text-gray-800 mb-2">Tarif per lagu: <span class="text-green-700">Rp. 5.000</span></p>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">Total Jumlah Lagu:</span>
+                    <span id="totalSongs" class="text-lg font-bold text-indigo-800">0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-medium text-gray-700">Total Biaya:</span>
+                    <span id="totalPrice" class="text-lg font-bold text-green-800">Rp. 0</span>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+                type="submit"
+                class="w-full flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-lg transition duration-150 ease-in-out transform hover:scale-105"
+            >
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/1200px-WhatsApp.svg.png" alt="WhatsApp Icon" class="w-5 h-5 mr-2 filter brightness-0 invert">
+                Kirim Pesanan via WhatsApp
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const songInputsContainer = document.getElementById('songInputsContainer');
+        const addSongButton = document.getElementById('addSongButton');
+        const totalSongsSpan = document.getElementById('totalSongs');
+        const totalPriceSpan = document.getElementById('totalPrice');
+        const songRequestForm = document.getElementById('songRequestForm');
+        const requesterNameInput = document.getElementById('requesterName');
+
+        const SONG_PRICE = 5000;
+        const WHATSAPP_NUMBER = '6281247298338'; // Replace with the actual WhatsApp number
+
+        let songCount = 0; // Initialize song counter
+
+        /**
+         * Adds a new song input field to the form.
+         */
+        function addSongInputField() {
+            songCount++; // Increment song counter for unique IDs
+            const songDiv = document.createElement('div');
+            songDiv.classList.add('flex', 'flex-col', 'md:flex-row', 'gap-2', 'item-song'); // Add item-song class
+            songDiv.setAttribute('data-song-id', songCount); // Add data attribute for easier removal
+
+            songDiv.innerHTML = `
+                <input
+                    type="text"
+                    name="songTitle[]"
+                    placeholder="Judul Lagu"
+                    class="flex-grow px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm transition duration-150 ease-in-out"
+                    required
+                />
+                <input
+                    type="url"
+                    name="songLink[]"
+                    placeholder="Link YouTube/Spotify (opsional)"
+                    class="flex-grow px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm transition duration-150 ease-in-out"
+                />
+                <button
+                    type="button"
+                    class="remove-song-button px-3 py-2 bg-red-500 text-white rounded-md shadow-sm hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 ease-in-out transform hover:scale-105"
+                    aria-label="Hapus lagu ini"
+                >
+                    🗑️
+                </button>
+            `;
+            songInputsContainer.appendChild(songDiv);
+
+            // Add event listener to the new remove button
+            songDiv.querySelector('.remove-song-button').addEventListener('click', () => removeSongInputField(songDiv));
+
+            updateTotals(); // Update totals after adding a song
+        }
+
+        /**
+         * Removes a song input field from the form.
+         * @param {HTMLElement} songDiv - The div element containing the song inputs to remove.
+         */
+        function removeSongInputField(songDiv) {
+            if (songInputsContainer.children.length > 1) { // Prevent removing the last song
+                songInputsContainer.removeChild(songDiv);
+                updateTotals();
+            } else {
+                alert('Minimal harus ada satu lagu.');
+            }
+        }
+
+        /**
+         * Updates the total number of songs and the total price.
+         */
+        function updateTotals() {
+            const currentSongs = document.querySelectorAll('.item-song').length;
+            totalSongsSpan.textContent = currentSongs;
+            totalPriceSpan.textContent = `Rp. ${currentSongs * SONG_PRICE.toLocaleString('id-ID')}`;
+        }
+
+        /**
+         * Generates and opens the WhatsApp message with order details.
+         * @param {Event} event - The form submission event.
+         */
+        function sendWhatsAppMessage(event) {
+            event.preventDefault(); // Prevent default form submission
+
+            const requesterName = requesterNameInput.value.trim();
+            if (!requesterName) {
+                alert('Nama Pemesan harus diisi.');
+                return;
+            }
+
+            const songTitles = Array.from(document.querySelectorAll('input[name="songTitle[]"]'))
+                                    .map(input => input.value.trim())
+                                    .filter(title => title !== '');
+
+            const songLinks = Array.from(document.querySelectorAll('input[name="songLink[]"]'))
+                                   .map(input => input.value.trim());
+
+            if (songTitles.length === 0) {
+                alert('Minimal harus ada satu judul lagu yang diisi.');
+                return;
+            }
+
+            let message = `*Permintaan Lagu KOMSOS KRD TOPO*\n`;
+            message += `*Nama Pemesan:* ${requesterName}\n\n`;
+            message += `*Daftar Lagu:*\n`;
+
+            songTitles.forEach((title, index) => {
+                let songDetail = `${index + 1}. ${title}`;
+                if (songLinks[index]) {
+                    songDetail += ` (Link: ${songLinks[index]})`;
+                }
+                message += `${songDetail}\n`;
+            });
+
+            const currentSongs = songTitles.length;
+            const totalPrice = currentSongs * SONG_PRICE;
+
+            message += `\n*Total Jumlah Lagu:* ${currentSongs}\n`;
+            message += `*Total Biaya:* Rp. ${totalPrice.toLocaleString('id-ID')}\n\n`;
+            message += `Terima kasih atas partisipasinya! 🙏`;
+
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Event Listeners
+        addSongButton.addEventListener('click', addSongInputField);
+        songRequestForm.addEventListener('submit', sendWhatsAppMessage);
+        songInputsContainer.addEventListener('input', updateTotals); // Update totals on any input change
+
+        // Add the first song input field when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            addSongInputField();
+        });
+    </script>
+</body>
+</html>
